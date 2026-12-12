@@ -1,0 +1,16 @@
+[package]
+name = "tern-nl80211"
+description = "Minimal, dependency-light nl80211 (Linux Wi-Fi netlink) client for capability discovery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+libc.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

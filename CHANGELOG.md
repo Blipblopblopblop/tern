@@ -1,0 +1,24 @@
+# Changelog
+
+| Document ID | Revision | Status | Owner | Last updated |
+|---|---|---|---|---|
+| TN-GOV-007 | 0.1 | Living | @Blipblopblopblop | 2026-12-13 |
+
+All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versioning: [SemVer](https://semver.org/).
+
+## [Unreleased]
+### Changed
+- Experiments now restore Wi-Fi on SIGTERM/SIGHUP too, and wait for the network to come back.
+- `h2-ibss-join.sh` checks that the firmware actually joined the IBSS, not only that it accepted the request, and also tries NOHT.
+### Research
+- Q8 answered: Intel LAR makes 5 GHz No-IR once unassociated (`experiments/q8-regdomain.sh`). The preferred Intel design is now AWDL next to the normal Wi-Fi connection (TN-RES-001 §3.1).
+- E2a PASS on Intel AX211 (iwlwifi): IBSS with the AWDL BSSID on channel 6. Channel 149 refused (new open question Q8).
+
+## [0.1.0] - 2026-12-13
+### Added
+- `tern-probe`: reports which link strategies (awdl-monitor, awdl-ibss, awdl-p2p, wifi-aware) the Wi-Fi driver supports; `--json` for reports.
+- `tern-nl80211`: minimal nl80211 client with split wiphy dump; constants checked against kernel UAPI headers.
+- `tern-awdl`: AWDL action-frame, TLV and data-frame codec (unverified against captures).
+- Experiments E0 (`h0-capture.sh`: passive Wi-Fi plus BLE capture) and E2a (`h2-ibss-join.sh`: IBSS with the AWDL BSSID).
+- Controlled document set: research programme, sources, ADRs 0001–0003, legal policy, threat model, hardware list.

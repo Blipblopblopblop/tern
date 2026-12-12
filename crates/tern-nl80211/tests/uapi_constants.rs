@@ -1,0 +1,83 @@
+//! Checks our hard-coded nl80211 constants against the installed kernel UAPI
+//! header by compiling a tiny C program. Skips if no C compiler/header exists.
+
+use std::process::Command;
+
+const CHECKS: &[(&str, i64)] = &[
+    ("NL80211_CMD_GET_WIPHY", tern_nl80211::cmd::GET_WIPHY as i64),
+    ("NL80211_CMD_JOIN_IBSS", tern_nl80211::cmd::JOIN_IBSS as i64),
+    (
+        "NL80211_CMD_REMAIN_ON_CHANNEL",
+        tern_nl80211::cmd::REMAIN_ON_CHANNEL as i64,
+    ),
+    ("NL80211_CMD_FRAME", tern_nl80211::cmd::FRAME as i64),
+    (
+        "NL80211_CMD_START_P2P_DEVICE",
+        tern_nl80211::cmd::START_P2P_DEVICE as i64,
+    ),
+    ("NL80211_CMD_START_NAN", tern_nl80211::cmd::START_NAN as i64),
+    ("NL80211_IFTYPE_ADHOC", tern_nl80211::iftype::ADHOC as i64),
+    (
+        "NL80211_IFTYPE_MONITOR",
+        tern_nl80211::iftype::MONITOR as i64,
+    ),
+    (
+        "NL80211_IFTYPE_P2P_DEVICE",
+        tern_nl80211::iftype::P2P_DEVICE as i64,
+    ),
+    ("NL80211_IFTYPE_NAN", tern_nl80211::iftype::NAN as i64),
+    (
+        "NL80211_IFTYPE_NAN_DATA",
+        tern_nl80211::iftype::NAN_DATA as i64,
+    ),
+    (
+        "NL80211_FEATURE_ACTIVE_MONITOR",
+        tern_nl80211::feature::ACTIVE_MONITOR as i64,
+    ),
+    ("NL80211_ATTR_WIPHY_BANDS", 22),
+    ("NL80211_ATTR_SUPPORTED_IFTYPES", 32),
+    ("NL80211_ATTR_SUPPORTED_COMMANDS", 50),
+    ("NL80211_ATTR_TX_FRAME_TYPES", 99),
+    ("NL80211_ATTR_RX_FRAME_TYPES", 100),
+    ("NL80211_ATTR_FRAME_TYPE", 101),
+    ("NL80211_ATTR_SOFTWARE_IFTYPES", 121),
+    ("NL80211_ATTR_FEATURE_FLAGS", 143),
+    ("NL80211_ATTR_SPLIT_WIPHY_DUMP", 174),
+    ("NL80211_ATTR_EXT_FEATURES", 217),
+    ("NL80211_FREQUENCY_ATTR_NO_IR", 3),
+    ("NL80211_FREQUENCY_ATTR_RADAR", 5),
+];
+
+#[test]
+fn constants_match_kernel_header() {
+    let header = std::path::Path::new("/usr/include/linux/nl80211.h");
+    if !header.exists() {
+        eprintln!("skipping: {} not found", header.display());
+        return;
+    }
+    let dir = std::env::temp_dir().join(format!("tern-uapi-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut src = String::from("#include <stdio.h>\n#include <linux/nl80211.h>\nint main(void){\n");
+    for (name, _) in CHECKS {
+        src.push_str(&format!("printf(\"%lld\\n\", (long long)({name}));\n"));
+    }
+    src.push_str("return 0;}\n");
+    let c = dir.join("c.c");
+    let exe = dir.join("c");
+    std::fs::write(&c, src).unwrap();
+    let Ok(status) = Command::new("cc").arg(&c).arg("-o").arg(&exe).status() else {
+        eprintln!("skipping: no C compiler");
+        return;
+    };
+    assert!(status.success(), "C helper failed to compile");
+    let out = Command::new(&exe).output().unwrap();
+    let got: Vec<i64> = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|l| l.parse().unwrap())
+        .collect();
+    for ((name, want), got) in CHECKS.iter().zip(got) {
+        assert_eq!(*want, got, "{name}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

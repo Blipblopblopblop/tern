@@ -1,0 +1,22 @@
+[package]
+name = "tern-probe"
+description = "Reports which Tern link strategies this machine's Wi-Fi hardware can support"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "tern-probe"
+path = "src/main.rs"
+
+[dependencies]
+tern-nl80211.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+
+[lints]
+workspace = true

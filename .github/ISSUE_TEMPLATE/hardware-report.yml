@@ -1,0 +1,20 @@
+name: Hardware report
+description: Tell us what tern-probe and the experiments say about your Wi-Fi card
+labels: [hardware]
+body:
+  - type: textarea
+    id: probe
+    attributes:
+      label: tern-probe --json output
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Laptop or adapter model
+  - type: textarea
+    id: experiments
+    attributes:
+      label: Experiment results (E0, E2a, ...)
+      description: Paste logs only. Do NOT attach raw captures here; they contain MAC addresses and device names.

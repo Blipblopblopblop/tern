@@ -1,0 +1,11 @@
+# Revision History
+
+| Document ID | Revision | Status | Owner | Last updated |
+|---|---|---|---|---|
+| TN-REF-001 | 1.0 | Living | @Blipblopblopblop | 2026-12-13 |
+
+| Date | Document | Revision | Change | Author |
+|---|---|---|---|---|
+| 2026-12-13 | All | 0.1 / 1.0 | Initial issue of the document set | @Blipblopblopblop |
+| 2026-12-13 | TN-RES-001, TN-HW-001 | 0.2 | E2a result on Intel AX211; added Q8 | @Blipblopblopblop |
+| 2026-12-13 | TN-RES-001 | 0.3 | Q8 answered (LAR); §3.1 stay-connected design; Q9, Q10, E2c | @Blipblopblopblop |

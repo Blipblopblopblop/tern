@@ -1,0 +1,39 @@
+# Inventory
+
+| Document ID | Revision | Status | Owner | Last updated |
+|---|---|---|---|---|
+| TN-INV-001 | 0.1 | Living | @Blipblopblopblop | 2026-12-13 |
+
+## Software components
+
+| Component | Path | Type | Version | Status |
+|---|---|---|---|---|
+| tern-nl80211 | crates/tern-nl80211 | library | 0.1.0 | capabilities dump working |
+| tern-awdl | crates/tern-awdl | library | 0.1.0 | codec; fields unverified against captures |
+| tern-probe | crates/tern-probe | binary | 0.1.0 | working |
+| E0 capture | experiments/h0-capture.sh | lab script (root) | n/a | ready |
+| E2a IBSS join | experiments/h2-ibss-join.sh | lab script (root) | n/a | ready; run |
+| Q8 regdomain | experiments/q8-regdomain.sh | lab script (root) | n/a | ready; run |
+
+## Third-party runtime dependencies
+
+| Crate | Used by | Licence |
+|---|---|---|
+| libc | tern-nl80211 | MIT/Apache-2.0 |
+| serde, serde_json | tern-nl80211, tern-probe | MIT/Apache-2.0 |
+| clap | tern-probe | MIT/Apache-2.0 |
+
+## System tools (experiments only)
+
+| Tool | Arch package | Purpose |
+|---|---|---|
+| iw | iw | interface and channel control |
+| dumpcap, tshark | wireshark-cli | Wi-Fi capture and AWDL dissection |
+| btmon | bluez-utils | BLE capture |
+
+## Test hardware
+
+| Item | Owner | Use |
+|---|---|---|
+| Dell Latitude, Intel AX211, kernel 7.3 | @Blipblopblopblop | primary Intel target (H2, H3) |
+| iPhone (iOS version to record) | @Blipblopblopblop | peer for every experiment |
