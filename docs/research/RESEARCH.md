@@ -2,7 +2,7 @@
 
 | Document ID | Revision | Status | Owner | Last updated |
 |---|---|---|---|---|
-| TN-RES-001 | 0.3 | Draft | @Blipblopblopblop | 2026-12-13 |
+| TN-RES-001 | 0.4 | Draft | @Blipblopblopblop | 2026-12-13 |
 
 ## 1. Goal
 
@@ -22,7 +22,7 @@ what we have confirmed ourselves.
 |---|---|---|---|---|
 | L1 | BLE advertisement | Sender advertises an Apple Continuity "AirDrop" message; receivers in Everyone mode wake AWDL. | Any BLE adapter (BlueZ) | Public (OpenDrop); unconfirmed on iOS 26 |
 | L2 | Link: AWDL | Proprietary peer-to-peer Wi-Fi. Peers elect a master, sync time with action frames (PSF/MIF) and hop channels 6/44/149 on a shared schedule. Data frames carry IPv6 under BSSID `00:25:00:ff:94:73`. | **The hard part** (§3) | Public (OWL) |
-| L2' | Link: Wi-Fi Aware | iOS 26 implements Wi-Fi Aware 4.0 under the EU DMA. Unknown whether AirDrop itself uses it with non-Apple peers. | NAN-capable driver | **Unknown (Q1)** |
+| L2' | Link: Wi-Fi Aware | iOS 26 implements Wi-Fi Aware 4.0 under the EU DMA. In E0 (2026-12-13) an iPhone browsing AirDrop sent only AWDL and no NAN frames. | NAN-capable driver | Not used by AirDrop in E0 (Q1) |
 | L3 | Discovery | DNS-SD `_airdrop._tcp` over link-local IPv6 on the AWDL link. | none | Public (OpenDrop) |
 | L4 | Handshake | HTTPS `POST /Discover`, `/Ask`, `/Upload`. TLS with a self-signed certificate in Everyone mode. | none | Public; unconfirmed on iOS 26 |
 | L5 | Payload | `/Upload` body is a gzip-compressed CPIO archive. | none | Public (OpenDrop) |
@@ -78,7 +78,8 @@ only when experiment E-x below passes, and that is recorded in
 
 | ID | Question | Settled by |
 |---|---|---|
-| Q1 | Does iOS 26 AirDrop discover or accept a peer over Wi-Fi Aware instead of AWDL? Which link does a Pixel 10 use? | E0 captures (look for NAN service discovery frames during AirDrop) |
+| Q1 | Does iOS 26 AirDrop discover or accept a peer over Wi-Fi Aware instead of AWDL? Which link does a Pixel 10 use? **Partly answered (E0):** while browsing in AirDrop, iOS sends AWDL only: 2,814 AWDL frames and 0 NAN frames on channels 6 and 149. Whether iOS would *answer* a NAN peer is still open, and so is the Pixel's link. | E0 done; Pixel capture if one is available |
+| Q11 | What is AWDL TLV type 33? It is not in TN-RES-002 and was seen only from one device (probably the newest iOS). | more captures; compare across iOS versions |
 | Q2 | Does iOS 26 still accept self-signed TLS and the OpenDrop `/Discover` flow in Everyone mode? | E5 |
 | Q3 | Will iOS keep a data session with a peer that advertises a single-channel sequence? | E3 |
 | Q4 | Does iwlwifi in IBSS mode pass non-RFC1042 LLC frames (OUI `00:17:f2`) both ways through a packet socket? | E2b |
@@ -97,7 +98,7 @@ addresses and device names. Never commit them (`captures/` is git-ignored).
 
 | ID | Purpose | Script | Pass criterion | Result |
 |---|---|---|---|---|
-| E0 | Observe iOS 26 AirDrop on air: AWDL vs Wi-Fi Aware, channels, TLVs. Receive-only. | `h0-capture.sh 149` and `h0-capture.sh 6` | AWDL or NAN frames from the iPhone captured while the share sheet is open | pending |
+| E0 | Observe iOS 26 AirDrop on air: AWDL vs Wi-Fi Aware, channels, TLVs. Receive-only. | `h0-capture.sh 149` and `h0-capture.sh 6` | AWDL or NAN frames from the iPhone captured while the share sheet is open | **PASS 2026-12-13** (Intel AX211 monitor). Ch 149: 1,605 AWDL frames; ch 6: 1,209; NAN: 0. Three iOS peers (class 2), random MACs, UUID host names. `tern-awdl` decoded 2,814/2,814 frames (`examples/decode_pcap.rs`). TLVs seen: 2, 4, 5, 6, 7, 12, 16, 17, 18, 21, 24, 33. The BLE part recorded nothing (adapter not scanning); fixed. |
 | E1 | BLE: capture the iPhone's AirDrop advertisement; replay ours from BlueZ. | `h0-capture.sh` (btmon) | iPhone's AirDrop sheet wakes AWDL in response to our advertisement | pending |
 | E2a | IBSS with AWDL BSSID accepted by the driver on 6/149. | `h2-ibss-join.sh` | `PASS` (firmware reports "Joined IBSS") for at least one AWDL channel | **PASS on Intel AX211 (2026-12-13), channel 6 only** (HT20 and NOHT). Channel 149: `EINVAL` in every width (Q8). |
 | E2b | Exchange AWDL action and data frames over the IBSS interface. | `tern-lab` (planned) | Action frame seen by a second capture radio; unicast data to us is ACKed (seen in capture) | planned |
@@ -105,6 +106,17 @@ addresses and device names. Never commit them (`captures/` is git-ignored).
 | E3 | Join an iPhone's AWDL cluster: be listed as a peer. | `tern-lab` (planned) | iPhone sends unicast to our MAC | planned |
 | E4 | IPv6 ping over `tern0` to the iPhone's link-local address. | planned | ping replies | planned |
 | E5 | Full AirDrop send and receive. | `tern` (planned) | File arrives on each side | planned |
+
+## 5.1 E0 observations worth acting on
+
+- **iOS hides identities.** AWDL host names are random UUIDs and MACs are
+  random, so Tern must do the same (TN-SEC-001).
+- **Channel sequences seen:** one peer stayed almost entirely on 149, one
+  alternated 6 and 149 (80 MHz, centre 151), and one used 36/38 with 6 and
+  149. The last is consistent with also being associated to an AP on channel
+  36, which supports the stay-connected design (§3.1).
+- **Monitor-mode reception works on iwlwifi**, so the AX211 can serve as a
+  capture radio for E2b on another machine.
 
 ## 6. Constraints we will not cross
 

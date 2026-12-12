@@ -4,8 +4,9 @@
 //! `docs/research/SOURCES.md`, TN-RES-002): Stute et al., "One Billion Apples'
 //! Secret Sauce" (MobiCom 2018), the SEEMOO OWL project's documentation and
 //! the Wireshark AWDL dissector's field definitions. No Apple code or firmware
-//! is used. Every layout here must be confirmed against our own captures
-//! (`experiments/h0-capture.sh`) before it is marked verified in the docs.
+//! is used. Layouts are checked against our own captures: E0 (2026-12-13)
+//! decoded 2,814/2,814 iOS action frames (`examples/decode_pcap.rs`). Typed
+//! decoders beyond Version and Arpa are still unverified.
 //!
 //! Pure, allocation-light, no I/O: safe to fuzz and to use from any transport.
 

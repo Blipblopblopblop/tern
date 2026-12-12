@@ -35,8 +35,15 @@ BLE="$OUT_DIR/h0-$STAMP-ble.btsnoop"
 say "capturing ${SECS}s: Wi-Fi ch$CH -> $WIFI, BLE -> $BLE"
 say "now open the AirDrop share sheet on the iPhone"
 btmon -w "$BLE" >/dev/null 2>&1 & BTMON=$!
-dumpcap -q -i "$MON" -a "duration:$SECS" -w "$WIFI" || true
-kill "$BTMON" 2>/dev/null || true; wait "$BTMON" 2>/dev/null || true
+# btmon only records HCI traffic; LE advertisements reach it only while
+# the adapter is scanning. Note: this records every BLE device nearby.
+bluetoothctl --timeout "$SECS" scan on >/dev/null 2>&1 & SCAN=$!
+# dumpcap drops privileges before opening its output file, so stream to
+# stdout and let this (root) shell write the file.
+dumpcap -q -i "$MON" -a "duration:$SECS" -w - >"$WIFI" 2>"$WIFI.err" || true
+[[ -s "$WIFI" ]] || die "Wi-Fi capture is empty: $(cat "$WIFI.err")"
+rm -f "$WIFI.err"
+kill "$SCAN" "$BTMON" 2>/dev/null || true; wait "$SCAN" "$BTMON" 2>/dev/null || true
 
 if command -v tshark >/dev/null; then
     n_awdl=$(tshark -r "$WIFI" -Y awdl 2>/dev/null | wc -l)

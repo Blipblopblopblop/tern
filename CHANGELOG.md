@@ -11,7 +11,12 @@ versioning: [SemVer](https://semver.org/).
 ### Changed
 - Experiments now restore Wi-Fi on SIGTERM/SIGHUP too, and wait for the network to come back.
 - `h2-ibss-join.sh` checks that the firmware actually joined the IBSS, not only that it accepted the request, and also tries NOHT.
+### Added
+- `tern-awdl` example `decode_pcap`: decodes AWDL action frames from a radiotap pcap.
+### Fixed
+- `h0-capture.sh`: dumpcap drops privileges and could not write its output, so it now streams to stdout. BLE capture now scans while recording.
 ### Research
+- E0 PASS: an iOS AirDrop browser uses AWDL (2,814 frames), not Wi-Fi Aware (0). The codec decodes every captured frame. New unknown TLV 33 (Q11).
 - Q8 answered: Intel LAR makes 5 GHz No-IR once unassociated (`experiments/q8-regdomain.sh`). The preferred Intel design is now AWDL next to the normal Wi-Fi connection (TN-RES-001 §3.1).
 - E2a PASS on Intel AX211 (iwlwifi): IBSS with the AWDL BSSID on channel 6. Channel 149 refused (new open question Q8).
 
