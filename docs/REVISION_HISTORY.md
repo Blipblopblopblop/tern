@@ -10,3 +10,4 @@
 | 2026-12-13 | TN-RES-001, TN-HW-001 | 0.2 | E2a result on Intel AX211; added Q8 | @Blipblopblopblop |
 | 2026-12-13 | TN-RES-001 | 0.3 | Q8 answered (LAR); §3.1 stay-connected design; Q9, Q10, E2c | @Blipblopblopblop |
 | 2026-12-13 | TN-RES-001 | 0.4 | E0 results; Q1 partly answered; Q11; §5.1 | @Blipblopblopblop |
+| 2026-12-13 | TN-RES-001 | 0.5 | E0 downgraded to PARTIAL: test iPhone not identified; BLE results | @Blipblopblopblop |

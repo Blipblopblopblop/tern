@@ -69,6 +69,8 @@ fn main() {
     let mut subtypes: BTreeMap<String, usize> = BTreeMap::new();
     let mut hosts: BTreeMap<String, usize> = BTreeMap::new();
     let mut classes: BTreeMap<u8, usize> = BTreeMap::new();
+    // transmitter -> (frames, TLV types seen)
+    let mut peers: BTreeMap<String, (usize, std::collections::BTreeSet<u8>)> = BTreeMap::new();
 
     let mut off = 24;
     while off + 16 <= data.len() {
@@ -91,6 +93,14 @@ fn main() {
         match ActionFrame::parse(&frame[24..]) {
             Ok(f) => {
                 ok += 1;
+                let ta = frame[10..16]
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect::<Vec<_>>()
+                    .join(":");
+                let peer = peers.entry(ta).or_default();
+                peer.0 += 1;
+                peer.1.extend(f.tlvs.iter().map(|t| t.ty));
                 *subtypes.entry(format!("{:?}", f.subtype)).or_default() += 1;
                 for t in &f.tlvs {
                     *tlv_types.entry(t.ty).or_default() += 1;
@@ -111,6 +121,9 @@ fn main() {
     println!("TLV types (type: count): {tlv_types:?}");
     println!("device classes: {classes:?}");
     println!("hosts (ARPA): {hosts:?}");
+    for (ta, (n, types)) in &peers {
+        println!("peer {ta}: {n} frames, TLV types {types:?}");
+    }
     if !errors.is_empty() {
         println!("errors: {errors:?}");
     }
