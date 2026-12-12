@@ -48,6 +48,37 @@ const CHECKS: &[(&str, i64)] = &[
     ("NL80211_FREQUENCY_ATTR_RADAR", 5),
 ];
 
+/// Compiles and runs a C program printing `names`; `None` if it won't compile.
+fn values(dir: &std::path::Path, names: &[&str]) -> Option<Vec<i64>> {
+    let mut src = String::from("#include <stdio.h>\n#include <linux/nl80211.h>\nint main(void){\n");
+    for name in names {
+        src.push_str(&format!("printf(\"%lld\\n\", (long long)({name}));\n"));
+    }
+    src.push_str("return 0;}\n");
+    let c = dir.join("c.c");
+    let exe = dir.join("c");
+    std::fs::write(&c, src).unwrap();
+    let ok = Command::new("cc")
+        .arg(&c)
+        .arg("-o")
+        .arg(&exe)
+        .stderr(std::process::Stdio::null())
+        .status()
+        .ok()?
+        .success();
+    if !ok {
+        return None;
+    }
+    let out = Command::new(&exe).output().unwrap();
+    Some(
+        String::from_utf8(out.stdout)
+            .unwrap()
+            .lines()
+            .map(|l| l.parse().unwrap())
+            .collect(),
+    )
+}
+
 #[test]
 fn constants_match_kernel_header() {
     let header = std::path::Path::new("/usr/include/linux/nl80211.h");
@@ -55,29 +86,32 @@ fn constants_match_kernel_header() {
         eprintln!("skipping: {} not found", header.display());
         return;
     }
-    let dir = std::env::temp_dir().join(format!("tern-uapi-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let mut src = String::from("#include <stdio.h>\n#include <linux/nl80211.h>\nint main(void){\n");
-    for (name, _) in CHECKS {
-        src.push_str(&format!("printf(\"%lld\\n\", (long long)({name}));\n"));
-    }
-    src.push_str("return 0;}\n");
-    let c = dir.join("c.c");
-    let exe = dir.join("c");
-    std::fs::write(&c, src).unwrap();
-    let Ok(status) = Command::new("cc").arg(&c).arg("-o").arg(&exe).status() else {
+    if Command::new("cc").arg("--version").output().is_err() {
         eprintln!("skipping: no C compiler");
         return;
-    };
-    assert!(status.success(), "C helper failed to compile");
-    let out = Command::new(&exe).output().unwrap();
-    let got: Vec<i64> = String::from_utf8(out.stdout)
-        .unwrap()
-        .lines()
-        .map(|l| l.parse().unwrap())
-        .collect();
-    for ((name, want), got) in CHECKS.iter().zip(got) {
-        assert_eq!(*want, got, "{name}");
     }
+    let dir = std::env::temp_dir().join(format!("tern-uapi-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let names: Vec<&str> = CHECKS.iter().map(|(n, _)| *n).collect();
+    // Fast path: one program. If an older header lacks a newer constant,
+    // fall back to one program per constant and skip the missing ones.
+    let got: Vec<Option<i64>> = match values(&dir, &names) {
+        Some(v) => v.into_iter().map(Some).collect(),
+        None => names
+            .iter()
+            .map(|n| values(&dir, &[n]).map(|v| v[0]))
+            .collect(),
+    };
+    let mut checked = 0;
+    for ((name, want), got) in CHECKS.iter().zip(got) {
+        match got {
+            Some(g) => {
+                assert_eq!(*want, g, "{name}");
+                checked += 1;
+            }
+            None => eprintln!("skipping {name}: not in this kernel's header"),
+        }
+    }
+    assert!(checked > CHECKS.len() / 2, "header too old to be useful");
     let _ = std::fs::remove_dir_all(&dir);
 }

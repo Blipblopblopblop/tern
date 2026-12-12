@@ -14,6 +14,7 @@ versioning: [SemVer](https://semver.org/).
 ### Added
 - `tern-awdl` example `decode_pcap`: decodes AWDL action frames from a radiotap pcap.
 ### Fixed
+- UAPI constant test skips constants missing from older kernel headers (CI runs on Ubuntu) and still fails on mismatches.
 - `h0-capture.sh`: dumpcap drops privileges and could not write its output, so it now streams to stdout. BLE capture now scans while recording.
 ### Research
 - E0 PASS: an iOS AirDrop browser uses AWDL (2,814 frames), not Wi-Fi Aware (0). The codec decodes every captured frame. New unknown TLV 33 (Q11).
