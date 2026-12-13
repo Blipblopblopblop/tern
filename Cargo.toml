@@ -12,6 +12,7 @@ authors = ["Tern contributors"]
 
 [workspace.dependencies]
 tern-nl80211 = { path = "crates/tern-nl80211" }
+tern-awdl = { path = "crates/tern-awdl" }
 libc = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

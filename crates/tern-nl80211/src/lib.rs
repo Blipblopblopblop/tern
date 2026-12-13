@@ -3,6 +3,7 @@
 //! Constants are taken from `<linux/nl80211.h>` (UAPI, stable ABI) and checked
 //! against the installed header by `tests/uapi_constants.rs`.
 
+pub mod frames;
 pub mod netlink;
 mod wiphy;
 

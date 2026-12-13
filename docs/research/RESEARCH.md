@@ -2,7 +2,7 @@
 
 | Document ID | Revision | Status | Owner | Last updated |
 |---|---|---|---|---|
-| TN-RES-001 | 0.8 | Draft | @Blipblopblopblop | 2026-12-13 |
+| TN-RES-001 | 0.9 | Draft | @Blipblopblopblop | 2026-12-13 |
 
 ## 1. Goal
 
@@ -55,7 +55,7 @@ user space.
 | H3 | `awdl-p2p` | P2P-device interface: remain-on-channel plus management frames. Control plane only. Useful for discovery, and as a fallback if IBSS beacons upset iOS. | yes / no / yes / no | Prerequisites present on AX211; untested |
 | H4 | `wifi-aware` | Wi-Fi Aware (NAN) through the kernel's standard API. The long-term route for most hardware, since Intel is adding NAN to iwlwifi (Linux 7.0+). | n/a (standard) | Not on AX211 + iwlmvm today; depends on Q1 |
 
-### 3.1 Design consequence of Q8: stay connected
+### 3.1 Design consequence of Q8: stay connected (superseded by §3.2 for Intel)
 
 Apple devices run AWDL *next to* their normal Wi-Fi connection. On Intel,
 that is also the only way to keep 5 GHz transmit rights (Q8). So the preferred
@@ -68,6 +68,26 @@ Intel layout is:
 
 `tern-probe` reads channel permissions *at the moment it runs*. On Intel,
 5 GHz results are only representative while associated.
+
+### 3.2 Kernel policy for AWDL frames (read from mainline source, 2026-12-14)
+
+Non-public action frames (AWDL is vendor category 127) through
+`NL80211_CMD_FRAME` (`net/wireless/mlme.c`, `cfg80211_mgmt_tx_check`;
+`net/mac80211/offchannel.c`, `ieee80211_mgmt_tx`):
+
+| Interface | Rule | AWDL consequence |
+|---|---|---|
+| managed / P2P-client | BSSID and DA must be the connected AP | blocked |
+| P2P-device | public action only (`EOPNOTSUPP`) | blocked |
+| IBSS | BSSID must be the joined IBSS's, **and** mac80211 needs a known station for DA (`ENOLINK`); broadcast DA never has one | broadcast PSF/MIF blocked; unicast only to stations that already sent to us |
+| monitor (injection) | no such policy | **works on iwlwifi** (E2b) |
+
+**Resulting Intel design ("ibss+inject"):** IBSS with the AWDL BSSID for
+receiving, hardware ACKs and data frames, plus monitor injection for the
+broadcast AWDL action frames. Both run on channel 6 (Q8). The Wi-Fi
+connection is down while AirDrop is active. A design that keeps it up
+would need injection on a second channel while associated, which iwlwifi
+does not offer.
 
 `tern-probe` reports which of these a machine's driver claims to support.
 Driver claims are only prerequisites. A strategy is "working" for a chipset
@@ -87,7 +107,7 @@ only when experiment E-x below passes, and that is recorded in
 | Q6 | Does the firmware filter unicast from a transmitter it has no station entry for, before mac80211 can add it? | E2b |
 | Q7 | Does the iPhone need our BLE advertisement before it turns on AWDL in Everyone mode? **Progress (E0b):** a *sending* iPhone advertises 0x05 (v3) about every 17 s while the sheet is open, and nearby receivers then become active on AWDL. Still to test: does a receiving iPhone wake for *our* advert? | E1 |
 | Q8 | Why does the kernel refuse IBSS on 5745 MHz when the channel allows transmission? **Answered 2026-12-13 (`q8-regdomain.sh`):** on Intel (self-managed regulatory, LAR), 5 GHz channels such as 149 allow transmission only while associated to an AP. Seconds after leaving managed mode they become No-IR. Channel 6 stays usable. This is regulatory behaviour and we respect it. Consequence: see §3.1. | done |
-| Q9 | With the normal Wi-Fi connection kept up, can a concurrent P2P-device interface (H3) send and receive AWDL action frames on 149? iwlwifi allows managed + P2P-device on two channels. | E2c |
+| Q9 | With the normal Wi-Fi connection kept up, can a concurrent P2P-device interface (H3) send and receive AWDL action frames on 149? **Answered no (E2c, §3.2).** | done |
 | Q10 | Is there any concurrent interface type (P2P-GO or P2P-client with a chosen BSSID, …) whose firmware will ACK AWDL unicast while the managed link stays up? | E2c, kernel/driver reading |
 
 ## 5. Experiments
@@ -102,8 +122,8 @@ addresses and device names. Never commit them (`captures/` is git-ignored).
 | E0b | Differential capture, ch 149, 90 s each: (A) test iPhone in airplane mode, (B) test iPhone 1 m away with the AirDrop share sheet open. | `h0-capture.sh 149 90` twice | A device present only in B, matching on Wi-Fi and BLE | **PASS 2026-12-14.** Test iPhone (**iOS 27.2.1**) found: AWDL peer at **-32 dBm** average (other peers -69 to -75), present only in B, schedule includes the home AP's channel 36; BLE address at -43 to -66 dBm sending the AirDrop advert. Its 220 action frames end with **8 zero bytes of padding**, which the strict codec rejected; fixed, and 5,501/5,501 frames in all captures now decode. Two other peers woke in B and answered with `_airdrop._tcp` mDNS (AirDrop discovery working as designed). AWDL: 1,789 frames in B vs 898 in A. NAN: 0. |
 | E1 | BLE: capture the iPhone's AirDrop advertisement; replay ours from BlueZ. | `h0-capture.sh` (btmon) | iPhone's AirDrop sheet wakes AWDL in response to our advertisement | pending |
 | E2a | IBSS with AWDL BSSID accepted by the driver on 6/149. | `h2-ibss-join.sh` | `PASS` (firmware reports "Joined IBSS") for at least one AWDL channel | **PASS on Intel AX211 (2026-12-13), channel 6 only** (HT20 and NOHT). Channel 149: `EINVAL` in every width (Q8). |
-| E2b | Exchange AWDL action and data frames over the IBSS interface. | `tern-lab` (planned) | Action frame seen by a second capture radio; unicast data to us is ACKed (seen in capture) | planned |
-| E2c | AWDL action frames on 149 from a P2P-device interface while `wlan0` stays associated. | `tern-lab` (planned) | Frames seen on air; managed link stays up | planned |
+| E2b | Exchange AWDL action and data frames over the IBSS interface. | `h2-awdl-link.sh` + `tern-lab` | Our AWDL frames seen on air; AWDL frames from peers delivered to us | **Partial, 2026-12-14 (AX211, ch 6):** IBSS with the AWDL BSSID plus a concurrent monitor interface works. **TX through nl80211 is impossible by kernel policy** (see §3.2): `ENOTCONN`/`ENOLINK`. **TX by monitor injection works**: 5/5 injected AWDL PSFs seen on air, while the IBSS stays joined. No IBSS beacons were transmitted. RX: registration works, but no AWDL peers were active on ch 6 during the run (the monitor saw none either), so RX is **untested**; it needs the iPhone. |
+| E2c | AWDL action frames on 149 from a P2P-device interface while `wlan0` stays associated. | `tern-lab` | Frames seen on air; managed link stays up | **FAIL by design, 2026-12-14:** P2P-device TX of vendor action frames is `EOPNOTSUPP` in cfg80211 (P2P-device sends public action only). RX registration works and remain-on-channel on 149/6 works (29/29), but 0 AWDL frames arrived, consistent with mac80211 accepting only public action frames on P2P-device. Managed `wlan0` TX: `ENOTCONN`/`EINVAL` (only to its own AP). Multicast registrations: `EOPNOTSUPP` on iwlwifi. **H3 is dead; Q9 answered no.** |
 | E3 | Join an iPhone's AWDL cluster: be listed as a peer. | `tern-lab` (planned) | iPhone sends unicast to our MAC | planned |
 | E4 | IPv6 ping over `tern0` to the iPhone's link-local address. | planned | ping replies | planned |
 | E5 | Full AirDrop send and receive. | `tern` (planned) | File arrives on each side | planned |

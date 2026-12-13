@@ -744,6 +744,16 @@ name = "tern-awdl"
 version = "0.1.0"
 
 [[package]]
+name = "tern-lab"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "libc",
+ "tern-awdl",
+ "tern-nl80211",
+]
+
+[[package]]
 name = "tern-nl80211"
 version = "0.1.0"
 dependencies = [

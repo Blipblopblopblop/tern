@@ -1,0 +1,18 @@
+[package]
+name = "tern-lab"
+description = "Root-only lab tool for AWDL link experiments (TN-RES-001 E2b, E2c, E3)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+tern-nl80211.workspace = true
+tern-awdl.workspace = true
+clap.workspace = true
+libc.workspace = true
+
+[lints]
+workspace = true

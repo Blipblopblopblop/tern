@@ -46,6 +46,73 @@ const CHECKS: &[(&str, i64)] = &[
     ("NL80211_ATTR_EXT_FEATURES", 217),
     ("NL80211_FREQUENCY_ATTR_NO_IR", 3),
     ("NL80211_FREQUENCY_ATTR_RADAR", 5),
+    (
+        "NL80211_CMD_GET_INTERFACE",
+        tern_nl80211::frames::cmd::GET_INTERFACE as i64,
+    ),
+    (
+        "NL80211_CMD_REGISTER_FRAME",
+        tern_nl80211::frames::cmd::REGISTER_FRAME as i64,
+    ),
+    (
+        "NL80211_CMD_FRAME_TX_STATUS",
+        tern_nl80211::frames::cmd::FRAME_TX_STATUS as i64,
+    ),
+    (
+        "NL80211_CMD_CANCEL_REMAIN_ON_CHANNEL",
+        tern_nl80211::frames::cmd::CANCEL_REMAIN_ON_CHANNEL as i64,
+    ),
+    (
+        "NL80211_ATTR_IFINDEX",
+        tern_nl80211::frames::attr::IFINDEX as i64,
+    ),
+    (
+        "NL80211_ATTR_IFNAME",
+        tern_nl80211::frames::attr::IFNAME as i64,
+    ),
+    (
+        "NL80211_ATTR_IFTYPE",
+        tern_nl80211::frames::attr::IFTYPE as i64,
+    ),
+    ("NL80211_ATTR_MAC", tern_nl80211::frames::attr::MAC as i64),
+    (
+        "NL80211_ATTR_WIPHY_FREQ",
+        tern_nl80211::frames::attr::WIPHY_FREQ as i64,
+    ),
+    (
+        "NL80211_ATTR_FRAME",
+        tern_nl80211::frames::attr::FRAME as i64,
+    ),
+    (
+        "NL80211_ATTR_FRAME_MATCH",
+        tern_nl80211::frames::attr::FRAME_MATCH as i64,
+    ),
+    ("NL80211_ATTR_ACK", tern_nl80211::frames::attr::ACK as i64),
+    (
+        "NL80211_ATTR_DURATION",
+        tern_nl80211::frames::attr::DURATION as i64,
+    ),
+    (
+        "NL80211_ATTR_COOKIE",
+        tern_nl80211::frames::attr::COOKIE as i64,
+    ),
+    (
+        "NL80211_ATTR_OFFCHANNEL_TX_OK",
+        tern_nl80211::frames::attr::OFFCHANNEL_TX_OK as i64,
+    ),
+    (
+        "NL80211_ATTR_DONT_WAIT_FOR_ACK",
+        tern_nl80211::frames::attr::DONT_WAIT_FOR_ACK as i64,
+    ),
+    (
+        "NL80211_ATTR_RX_SIGNAL_DBM",
+        tern_nl80211::frames::attr::RX_SIGNAL_DBM as i64,
+    ),
+    ("NL80211_ATTR_WDEV", tern_nl80211::frames::attr::WDEV as i64),
+    (
+        "NL80211_ATTR_RECEIVE_MULTICAST",
+        tern_nl80211::frames::attr::RECEIVE_MULTICAST as i64,
+    ),
 ];
 
 /// Compiles and runs a C program printing `names`; `None` if it won't compile.

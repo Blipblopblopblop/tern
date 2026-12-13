@@ -202,6 +202,62 @@ impl GenlSocket {
     }
 }
 
+impl GenlSocket {
+    /// Receives messages not tied to a request (e.g. frame events after a
+    /// frame registration) for up to `timeout`. Returns `(command, attrs)`
+    /// for messages of `family`; an empty list on timeout.
+    pub fn recv_unsolicited(
+        &mut self,
+        family: u16,
+        timeout: std::time::Duration,
+    ) -> io::Result<Vec<(u8, Vec<u8>)>> {
+        let tv = libc::timeval {
+            tv_sec: timeout.as_secs() as libc::time_t,
+            tv_usec: timeout.subsec_micros() as libc::suseconds_t,
+        };
+        // SAFETY: valid fd, and `tv` is a valid timeval of the given size.
+        let rc = unsafe {
+            libc::setsockopt(
+                self.fd.as_raw_fd(),
+                libc::SOL_SOCKET,
+                libc::SO_RCVTIMEO,
+                (&raw const tv).cast(),
+                mem::size_of::<libc::timeval>() as libc::socklen_t,
+            )
+        };
+        if rc < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let mut buf = vec![0u8; 1 << 16];
+        // SAFETY: `buf` is valid for writes of `buf.len()` bytes.
+        let n = unsafe { libc::recv(self.fd.as_raw_fd(), buf.as_mut_ptr().cast(), buf.len(), 0) };
+        if n < 0 {
+            let e = io::Error::last_os_error();
+            return match e.kind() {
+                io::ErrorKind::WouldBlock
+                | io::ErrorKind::TimedOut
+                | io::ErrorKind::Interrupted => Ok(Vec::new()),
+                _ => Err(e),
+            };
+        }
+        let mut out = Vec::new();
+        let mut data = &buf[..n as usize];
+        while data.len() >= NLMSG_HDRLEN {
+            let mlen = u32::from_ne_bytes(data[0..4].try_into().unwrap()) as usize;
+            let mtype = u16::from_ne_bytes(data[4..6].try_into().unwrap());
+            if mlen < NLMSG_HDRLEN || mlen > data.len() {
+                break;
+            }
+            let body = &data[NLMSG_HDRLEN..mlen];
+            if mtype == family && body.len() >= GENL_HDRLEN {
+                out.push((body[0], body[GENL_HDRLEN..].to_vec()));
+            }
+            data = &data[align4(mlen).min(data.len())..];
+        }
+        Ok(out)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
