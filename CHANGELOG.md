@@ -9,6 +9,7 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- `tern-airdrop::server`: HTTPS AirDrop receiver (`/Discover`, `/Ask`, `/Upload`) with a self-signed TLS certificate per run. Uploads are accepted only after a user-approved `/Ask` from the same address, once, within a time window. Streaming extraction goes into private staging, then files move to the download directory without overwriting. Bounded bodies, connections and handshakes. End-to-end tests with a simulated sender over TLS on loopback.
 - `tern-airdrop::mdns`: `_airdrop._tcp` responder reproducing iOS receivers record for record (port 8770, empty TXT, NSEC, TTL 4500, random 12-hex instance and UUID host); checked with Wireshark. Example `mdns_packet` for that check.
 - `tern-airdrop` (receive core, M2): `/Discover` and `/Ask` plist messages that tolerate unknown keys; streaming gzip+CPIO (odc and newc) extraction hardened against traversal, symlinks, devices, hard links, overwrites and size bombs.
 ### Changed

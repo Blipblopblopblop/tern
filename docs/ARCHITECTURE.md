@@ -40,4 +40,4 @@
 | `tern-nl80211` | Netlink client: capabilities now; frame TX/RX, interface and channel control next | none for queries |
 | `tern-awdl` | AWDL action/data frame codec | none (pure) |
 | `tern-probe` | Capability report | none |
-| `tern-airdrop` | Receive core: `/Discover` and `/Ask` messages, safe `/Upload` extraction; HTTPS server and mDNS responder next | none |
+| `tern-airdrop` | Receive core: `/Discover`, `/Ask`, `/Upload` HTTPS receiver; safe extraction; `_airdrop._tcp` mDNS responder | binds port 8770 on `tern0`; no other privilege |

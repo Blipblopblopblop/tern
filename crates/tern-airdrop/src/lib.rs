@@ -4,11 +4,11 @@
 //! - [`messages`]: `/Discover`, `/Ask` bodies (binary plists)
 //! - [`archive`]: safe extraction of the gzip+CPIO `/Upload` body
 //! - [`mdns`]: the `_airdrop._tcp` responder, matching iOS receivers
-//!
-//! Planned here: the HTTPS server.
+//! - [`server`]: the HTTPS receiver (`/Discover`, `/Ask`, `/Upload`)
 
 #![forbid(unsafe_code)]
 
 pub mod archive;
 pub mod mdns;
 pub mod messages;
+pub mod server;

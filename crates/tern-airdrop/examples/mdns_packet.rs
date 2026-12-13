@@ -8,7 +8,9 @@
 use tern_airdrop::mdns::{AirDropService, link_local_from_mac};
 
 fn main() {
-    let base = std::env::args().nth(1).expect("usage: mdns_packet <output-prefix>");
+    let base = std::env::args()
+        .nth(1)
+        .expect("usage: mdns_packet <output-prefix>");
     let svc = AirDropService::random(link_local_from_mac([0x02, 0, 0, 0, 0, 1])).unwrap();
     std::fs::write(format!("{base}.announce"), svc.announcement()).unwrap();
     // A browse query: _airdrop._tcp.local PTR, QU bit set.
