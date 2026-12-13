@@ -21,3 +21,4 @@
 | 2026-12-14 | TN-PLN-001, TN-ARC-001, TN-SEC-001 | – | M2 complete; PQ key exchange open item | @Blipblopblopblop |
 | 2026-12-14 | TN-RES-001 | 0.9 | E2b partial, E2c fail; §3.2 kernel policy; ibss+inject design; Q9 answered | @Blipblopblopblop |
 | 2026-12-14 | TN-HW-001 | 0.3 | AX211 E2b/E2c results | @Blipblopblopblop |
+| 2026-12-14 | TN-GOV-001, TN-PLN-001, TN-ARC-001 | – | ternd added; README and M3 status stated plainly | @Blipblopblopblop |

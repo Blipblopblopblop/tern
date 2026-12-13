@@ -13,6 +13,7 @@
 | decode_pcap | crates/tern-awdl/examples/decode_pcap.rs | dev tool | n/a | working |
 | tern-probe | crates/tern-probe | binary | 0.1.0 | working |
 | tern-lab | crates/tern-lab | binary (root) | 0.1.0 | lab tool: listen, tx-probe, inject |
+| ternd | crates/ternd | binary | 0.1.0 | receiver service on one interface; terminal prompts; no AWDL link |
 | tern-airdrop | crates/tern-airdrop | library | 0.1.0 | receive core: plist messages, safe gzip+CPIO extraction, mDNS responder, HTTPS receiver; e2e-tested on loopback (M2) |
 | E0 capture | experiments/h0-capture.sh | lab script (root) | n/a | ready |
 | E2a IBSS join | experiments/h2-ibss-join.sh | lab script (root) | n/a | ready; run |

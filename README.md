@@ -7,7 +7,7 @@
 **Open-source AirDrop interoperability for Linux, aiming at the Wi-Fi card
 you already have.**
 
-> **Status: research preview.** Nothing transfers files yet. We are working
+> **Status: research preview.** Nothing transfers files from Apple devices yet: the AWDL link layer is not implemented. The receive core above it (`tern-airdrop`, `ternd`) works and is tested. We are working
 > out which Wi-Fi chipsets can speak Apple's peer-to-peer link (AWDL). The
 > research programme is in [TN-RES-001](docs/research/RESEARCH.md).
 
