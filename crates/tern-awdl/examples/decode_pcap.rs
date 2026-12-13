@@ -1,14 +1,14 @@
-//! Decodes every AWDL action frame in a classic pcap file (radiotap link
+//! Decodes every AWDL action and data frame in a classic pcap file (radiotap link
 //! type) with `tern-awdl`, and prints statistics. Used to verify the codec
 //! against real captures (TN-RES-001 E0). Make the input with:
 //!
-//!   tshark -r capture.pcapng -Y awdl -F pcap -w awdl.pcap
+//!   tshark -r capture.pcapng -Y 'wlan.bssid == 00:25:00:ff:94:73' -F pcap -w awdl.pcap
 //!
 //! usage: cargo run -p tern-awdl --example decode_pcap -- awdl.pcap
 
 use std::collections::BTreeMap;
 
-use tern_awdl::{ActionFrame, Arpa, VersionInfo, tlv};
+use tern_awdl::{AWDL_BSSID, ActionFrame, Arpa, DataFrame, VersionInfo, tlv};
 
 const LINKTYPE_RADIOTAP: u32 = 127;
 const RADIOTAP_FLAGS_FCS: u8 = 0x10;
@@ -64,6 +64,9 @@ fn main() {
     );
 
     let (mut total, mut ok, mut not_action) = (0usize, 0usize, 0usize);
+    let (mut data_total, mut data_ok, mut mdns) = (0usize, 0usize, 0usize);
+    let mut ethertypes: BTreeMap<u16, usize> = BTreeMap::new();
+    let mut data_errors: BTreeMap<String, usize> = BTreeMap::new();
     let mut errors: BTreeMap<String, usize> = BTreeMap::new();
     let mut tlv_types: BTreeMap<u8, usize> = BTreeMap::new();
     let mut subtypes: BTreeMap<String, usize> = BTreeMap::new();
@@ -83,6 +86,31 @@ fn main() {
         let mut frame = &pkt[rt_len.min(pkt.len())..];
         if fcs && frame.len() >= 4 {
             frame = &frame[..frame.len() - 4];
+        }
+        // Data frames (type 2): 24-byte header, +2 for QoS subtypes.
+        if frame.len() >= 24 && frame[0] & 0x0c == 0x08 && frame[16..22] == AWDL_BSSID {
+            let hdr = if frame[0] & 0x80 != 0 { 26 } else { 24 };
+            if frame[0] & 0x40 != 0 || frame.len() <= hdr {
+                continue; // null / no payload
+            }
+            data_total += 1;
+            match DataFrame::parse(&frame[hdr..]) {
+                Ok(d) => {
+                    data_ok += 1;
+                    *ethertypes.entry(d.ethertype).or_default() += 1;
+                    // IPv6 (next header UDP) to port 5353 is mDNS.
+                    let p = d.payload;
+                    if d.ethertype == 0x86dd
+                        && p.len() >= 44
+                        && p[6] == 17
+                        && u16::from_be_bytes([p[42], p[43]]) == 5353
+                    {
+                        mdns += 1;
+                    }
+                }
+                Err(e) => *data_errors.entry(e.to_string()).or_default() += 1,
+            }
+            continue;
         }
         // 802.11 management header: 24 bytes; frame control 0xd0 = action.
         if frame.len() < 24 || frame[0] != 0xd0 {
@@ -117,6 +145,16 @@ fn main() {
     }
 
     println!("action frames: {total}, decoded: {ok}, other frames skipped: {not_action}");
+    println!(
+        "data frames: {data_total}, decoded: {data_ok}, ethertypes: {:?}, mDNS: {mdns}",
+        ethertypes
+            .iter()
+            .map(|(t, n)| format!("{t:#06x}: {n}"))
+            .collect::<Vec<_>>()
+    );
+    if !data_errors.is_empty() {
+        println!("data errors: {data_errors:?}");
+    }
     println!("subtypes: {subtypes:?}");
     println!("TLV types (type: count): {tlv_types:?}");
     println!("device classes: {classes:?}");

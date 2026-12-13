@@ -13,3 +13,6 @@
 | 2026-12-13 | TN-RES-001 | 0.5 | E0 downgraded to PARTIAL: test iPhone not identified; BLE results | @Blipblopblopblop |
 | 2026-12-14 | TN-RES-001 | 0.6 | E0b differential capture: iPhone identified; L1/L3 observed; padding; Q7, Q11 | @Blipblopblopblop |
 | 2026-12-14 | TN-RES-002 | 0.2 | Added S10 (Celosia & Cunche 2020) | @Blipblopblopblop |
+| 2026-12-14 | TN-PLN-001 | 0.2 | Receive-first milestones; owner resources updated | @Blipblopblopblop |
+| 2026-12-14 | TN-ADR-0004 | 1.0 | Receive first | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-001 | 0.7 | Test iPhone iOS 27.2.1; iOS version wording | @Blipblopblopblop |

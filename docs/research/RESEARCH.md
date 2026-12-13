@@ -2,7 +2,7 @@
 
 | Document ID | Revision | Status | Owner | Last updated |
 |---|---|---|---|---|
-| TN-RES-001 | 0.6 | Draft | @Blipblopblopblop | 2026-12-13 |
+| TN-RES-001 | 0.7 | Draft | @Blipblopblopblop | 2026-12-13 |
 
 ## 1. Goal
 
@@ -23,7 +23,7 @@ what we have confirmed ourselves.
 | L1 | BLE advertisement | Sender advertises an Apple Continuity "AirDrop" message; receivers in Everyone mode wake AWDL. | Any BLE adapter (BlueZ) | **Observed E0b:** type 0x05, 18-byte payload, **version byte 3** (published research: 1), first 4 bytes now non-zero |
 | L2 | Link: AWDL | Proprietary peer-to-peer Wi-Fi. Peers elect a master, sync time with action frames (PSF/MIF) and hop channels 6/44/149 on a shared schedule. Data frames carry IPv6 under BSSID `00:25:00:ff:94:73`. | **The hard part** (§3) | Public (OWL) |
 | L2' | Link: Wi-Fi Aware | iOS 26 implements Wi-Fi Aware 4.0 under the EU DMA. In E0 (2026-12-13) nearby iOS devices sent only AWDL, no NAN; the target iPhone is not yet identified in the captures. | NAN-capable driver | No NAN seen yet (Q1) |
-| L3 | Discovery | DNS-SD `_airdrop._tcp` over link-local IPv6 on the AWDL link. | none | **Observed E0b:** `<12-hex-id>._airdrop._tcp.local` plus `_companion-link._tcp` over mDNS (ff02::fb) inside AWDL data frames |
+| L3 | Discovery | DNS-SD `_airdrop._tcp` over link-local IPv6 on the AWDL link. | none | **Observed E0b:** `<12-hex-id>._airdrop._tcp.local` plus `_companion-link._tcp` over mDNS (ff02::fb) inside AWDL data frames. `tern-awdl` decodes 18/18 captured data frames (IPv6; 16 mDNS, matching Wireshark) |
 | L4 | Handshake | HTTPS `POST /Discover`, `/Ask`, `/Upload`. TLS with a self-signed certificate in Everyone mode. | none | Public; unconfirmed on iOS 26 |
 | L5 | Payload | `/Upload` body is a gzip-compressed CPIO archive. | none | Public (OpenDrop) |
 
@@ -78,9 +78,9 @@ only when experiment E-x below passes, and that is recorded in
 
 | ID | Question | Settled by |
 |---|---|---|
-| Q1 | Does iOS 26 AirDrop discover or accept a peer over Wi-Fi Aware instead of AWDL? Which link does a Pixel 10 use? **Evidence so far (E0):** 0 NAN frames among 4,000+ AWDL frames on channels 6 and 149 from nearby iOS devices. Not conclusive: we have not yet shown that the test iPhone was among the senders (see E0). Whether iOS would *answer* a NAN peer is still open, and so is the Pixel's link. | E0 done; Pixel capture if one is available |
-| Q11 | What is AWDL TLV type 33 (14 bytes)? It is not in TN-RES-002. It is sent by the test iPhone and by one other peer, not by the rest, so it is probably a newer-iOS feature. Needed for E3? | more captures; compare across iOS versions |
-| Q2 | Does iOS 26 still accept self-signed TLS and the OpenDrop `/Discover` flow in Everyone mode? | E5 |
+| Q1 | Does current iOS (26+) AirDrop discover or accept a peer over Wi-Fi Aware instead of AWDL? Which link does a Pixel 10 use? **Evidence so far (E0):** 0 NAN frames among 4,000+ AWDL frames on channels 6 and 149 from nearby iOS devices. Not conclusive: we have not yet shown that the test iPhone was among the senders (see E0). Whether iOS would *answer* a NAN peer is still open, and so is the Pixel's link. | E0 done; Pixel capture if one is available |
+| Q11 | What is AWDL TLV type 33 (14 bytes)? It is not in TN-RES-002. It is sent by the test iPhone (iOS 27.2.1) and by one other peer, not by the rest, so it is probably a newer-iOS feature. Needed for E3? | more captures; compare across iOS versions |
+| Q2 | Does current iOS (27.x) still accept self-signed TLS and the OpenDrop `/Discover` flow in Everyone mode? | E5 |
 | Q3 | Will iOS keep a data session with a peer that advertises a single-channel sequence? | E3 |
 | Q4 | Does iwlwifi in IBSS mode pass non-RFC1042 LLC frames (OUI `00:17:f2`) both ways through a packet socket? | E2b |
 | Q5 | Do IBSS beacons carrying the AWDL BSSID make iOS ignore or drop us? | E3 |
@@ -98,8 +98,8 @@ addresses and device names. Never commit them (`captures/` is git-ignored).
 
 | ID | Purpose | Script | Pass criterion | Result |
 |---|---|---|---|---|
-| E0 | Observe iOS 26 AirDrop on air: AWDL vs Wi-Fi Aware, channels, TLVs. Receive-only. | `h0-capture.sh 149` and `h0-capture.sh 6` | AWDL or NAN frames from the iPhone captured while the share sheet is open | **PASS 2026-12-14 (E0b, below).** Earlier runs, 2026-12-13: PARTIAL (Intel AX211 monitor). Ch 149: 1,605 AWDL frames; ch 6: 1,209; NAN: 0. Three iOS peers (class 2), random MACs, UUID host names. The same three peers appear in every run (2 iPhones tested, share sheet open or not), so they are likely background devices nearby, **not** the test iPhone. BLE re-run: about 20 Apple advertisers (Find My, Nearby Info, Proximity Pairing) but no AirDrop (type 0x05) advert. Next: a differential run (test iPhone in airplane mode vs. share sheet open) to identify it. `tern-awdl` decoded 2,814/2,814 frames (`examples/decode_pcap.rs`). TLVs seen: 2, 4, 5, 6, 7, 12, 16, 17, 18, 21, 24, 33. The BLE part recorded nothing (adapter not scanning); fixed. |
-| E0b | Differential capture, ch 149, 90 s each: (A) test iPhone in airplane mode, (B) test iPhone 1 m away with the AirDrop share sheet open. | `h0-capture.sh 149 90` twice | A device present only in B, matching on Wi-Fi and BLE | **PASS 2026-12-14.** Test iPhone found: AWDL peer at **-32 dBm** average (other peers -69 to -75), present only in B, schedule includes the home AP's channel 36; BLE address at -43 to -66 dBm sending the AirDrop advert. Its 220 action frames end with **8 zero bytes of padding**, which the strict codec rejected; fixed, and 5,501/5,501 frames in all captures now decode. Two other peers woke in B and answered with `_airdrop._tcp` mDNS (AirDrop discovery working as designed). AWDL: 1,789 frames in B vs 898 in A. NAN: 0. |
+| E0 | Observe current iOS AirDrop on air: AWDL vs Wi-Fi Aware, channels, TLVs. Receive-only. | `h0-capture.sh 149` and `h0-capture.sh 6` | AWDL or NAN frames from the iPhone captured while the share sheet is open | **PASS 2026-12-14 (E0b, below).** Earlier runs, 2026-12-13: PARTIAL (Intel AX211 monitor). Ch 149: 1,605 AWDL frames; ch 6: 1,209; NAN: 0. Three iOS peers (class 2), random MACs, UUID host names. The same three peers appear in every run (2 iPhones tested, share sheet open or not), so they are likely background devices nearby, **not** the test iPhone. BLE re-run: about 20 Apple advertisers (Find My, Nearby Info, Proximity Pairing) but no AirDrop (type 0x05) advert. Next: a differential run (test iPhone in airplane mode vs. share sheet open) to identify it. `tern-awdl` decoded 2,814/2,814 frames (`examples/decode_pcap.rs`). TLVs seen: 2, 4, 5, 6, 7, 12, 16, 17, 18, 21, 24, 33. The BLE part recorded nothing (adapter not scanning); fixed. |
+| E0b | Differential capture, ch 149, 90 s each: (A) test iPhone in airplane mode, (B) test iPhone 1 m away with the AirDrop share sheet open. | `h0-capture.sh 149 90` twice | A device present only in B, matching on Wi-Fi and BLE | **PASS 2026-12-14.** Test iPhone (**iOS 27.2.1**) found: AWDL peer at **-32 dBm** average (other peers -69 to -75), present only in B, schedule includes the home AP's channel 36; BLE address at -43 to -66 dBm sending the AirDrop advert. Its 220 action frames end with **8 zero bytes of padding**, which the strict codec rejected; fixed, and 5,501/5,501 frames in all captures now decode. Two other peers woke in B and answered with `_airdrop._tcp` mDNS (AirDrop discovery working as designed). AWDL: 1,789 frames in B vs 898 in A. NAN: 0. |
 | E1 | BLE: capture the iPhone's AirDrop advertisement; replay ours from BlueZ. | `h0-capture.sh` (btmon) | iPhone's AirDrop sheet wakes AWDL in response to our advertisement | pending |
 | E2a | IBSS with AWDL BSSID accepted by the driver on 6/149. | `h2-ibss-join.sh` | `PASS` (firmware reports "Joined IBSS") for at least one AWDL channel | **PASS on Intel AX211 (2026-12-13), channel 6 only** (HT20 and NOHT). Channel 149: `EINVAL` in every width (Q8). |
 | E2b | Exchange AWDL action and data frames over the IBSS interface. | `tern-lab` (planned) | Action frame seen by a second capture radio; unicast data to us is ACKed (seen in capture) | planned |

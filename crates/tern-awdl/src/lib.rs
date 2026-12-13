@@ -6,7 +6,7 @@
 //! the Wireshark AWDL dissector's field definitions. No Apple code or firmware
 //! is used. Layouts are checked against our own captures: E0 (2026-12-13)
 //! decoded 2,814/2,814 iOS action frames, and E0b (2026-12-14) all 5,501
-//! after zero padding was handled (`examples/decode_pcap.rs`). Typed
+//! after zero padding was handled, plus 18/18 data frames (IPv6, mDNS) (`examples/decode_pcap.rs`). Typed
 //! decoders beyond Version and Arpa are still unverified.
 //!
 //! Pure, allocation-light, no I/O: safe to fuzz and to use from any transport.

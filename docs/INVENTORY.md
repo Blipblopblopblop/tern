@@ -37,4 +37,4 @@
 | Item | Owner | Use |
 |---|---|---|
 | Dell Latitude, Intel AX211, kernel 7.3 | @Blipblopblopblop | primary Intel target (H2, H3) |
-| iPhone (iOS version to record) | @Blipblopblopblop | peer for every experiment |
+| iPhone, iOS 27.2.1 | @Blipblopblopblop | peer for every experiment (test iPhone in E0b) |
