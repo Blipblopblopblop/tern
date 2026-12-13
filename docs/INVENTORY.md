@@ -9,7 +9,7 @@
 | Component | Path | Type | Version | Status |
 |---|---|---|---|---|
 | tern-nl80211 | crates/tern-nl80211 | library | 0.1.0 | capabilities dump working |
-| tern-awdl | crates/tern-awdl | library | 0.1.0 | codec; frame/TLV framing verified on 2,814 iOS frames (E0) |
+| tern-awdl | crates/tern-awdl | library | 0.1.0 | codec; frame/TLV framing verified on 5,501 iOS frames (E0, E0b) |
 | decode_pcap | crates/tern-awdl/examples/decode_pcap.rs | dev tool | n/a | working |
 | tern-probe | crates/tern-probe | binary | 0.1.0 | working |
 | E0 capture | experiments/h0-capture.sh | lab script (root) | n/a | ready |

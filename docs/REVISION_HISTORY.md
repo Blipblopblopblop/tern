@@ -11,3 +11,5 @@
 | 2026-12-13 | TN-RES-001 | 0.3 | Q8 answered (LAR); §3.1 stay-connected design; Q9, Q10, E2c | @Blipblopblopblop |
 | 2026-12-13 | TN-RES-001 | 0.4 | E0 results; Q1 partly answered; Q11; §5.1 | @Blipblopblopblop |
 | 2026-12-13 | TN-RES-001 | 0.5 | E0 downgraded to PARTIAL: test iPhone not identified; BLE results | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-001 | 0.6 | E0b differential capture: iPhone identified; L1/L3 observed; padding; Q7, Q11 | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-002 | 0.2 | Added S10 (Celosia & Cunche 2020) | @Blipblopblopblop |

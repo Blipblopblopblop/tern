@@ -14,9 +14,11 @@ versioning: [SemVer](https://semver.org/).
 ### Added
 - `tern-awdl` example `decode_pcap`: decodes AWDL action frames from a radiotap pcap, with a per-transmitter breakdown.
 ### Fixed
+- `tern-awdl`: accept trailing zero padding on action frames (recent iOS adds 8 bytes) and keep it for lossless re-encoding. Non-zero trailing bytes are still rejected.
 - UAPI constant test skips constants missing from older kernel headers (CI runs on Ubuntu) and still fails on mismatches.
 - `h0-capture.sh`: dumpcap drops privileges and could not write its output, so it now streams to stdout. BLE capture now scans while recording.
 ### Research
+- E0b PASS: differential capture identified the test iPhone on AWDL (-32 dBm) and BLE (AirDrop advert type 0x05, version 3). `_airdrop._tcp` discovery seen over AWDL. All 5,501 captured frames decode.
 - E0 PARTIAL: nearby iOS devices use AWDL (4,000+ frames), with no Wi-Fi Aware (0). The codec decodes every captured frame. The test iPhone is not yet identified among the senders, and no AirDrop BLE advert was seen. New unknown TLV 33 (Q11).
 - Q8 answered: Intel LAR makes 5 GHz No-IR once unassociated (`experiments/q8-regdomain.sh`). The preferred Intel design is now AWDL next to the normal Wi-Fi connection (TN-RES-001 §3.1).
 - E2a PASS on Intel AX211 (iwlwifi): IBSS with the AWDL BSSID on channel 6. Channel 149 refused (new open question Q8).

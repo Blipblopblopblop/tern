@@ -5,7 +5,8 @@
 //! Secret Sauce" (MobiCom 2018), the SEEMOO OWL project's documentation and
 //! the Wireshark AWDL dissector's field definitions. No Apple code or firmware
 //! is used. Layouts are checked against our own captures: E0 (2026-12-13)
-//! decoded 2,814/2,814 iOS action frames (`examples/decode_pcap.rs`). Typed
+//! decoded 2,814/2,814 iOS action frames, and E0b (2026-12-14) all 5,501
+//! after zero padding was handled (`examples/decode_pcap.rs`). Typed
 //! decoders beyond Version and Arpa are still unverified.
 //!
 //! Pure, allocation-light, no I/O: safe to fuzz and to use from any transport.
@@ -132,6 +133,9 @@ pub struct ActionFrame<'a> {
     /// Time the sender's software scheduled the frame (µs).
     pub target_tx_time: u32,
     pub tlvs: Vec<Tlv<'a>>,
+    /// Trailing zero bytes after the last TLV. Recent iOS pads action frames
+    /// (E0, 2026-12-14: 8 bytes); older devices send none.
+    pub padding: usize,
 }
 
 const ACTION_FIXED_LEN: usize = 1 + 3 + 1 + 1 + 1 + 1 + 4 + 4;
@@ -149,13 +153,14 @@ impl<'a> ActionFrame<'a> {
         // body[7] reserved
         let phy_tx_time = u32::from_le_bytes(body[8..12].try_into().unwrap());
         let target_tx_time = u32::from_le_bytes(body[12..16].try_into().unwrap());
-        let tlvs = parse_tlvs(&body[ACTION_FIXED_LEN..])?;
+        let (tlvs, padding) = parse_tlvs_padded(&body[ACTION_FIXED_LEN..])?;
         Ok(Self {
             version,
             subtype,
             phy_tx_time,
             target_tx_time,
             tlvs,
+            padding,
         })
     }
 
@@ -178,13 +183,30 @@ impl<'a> ActionFrame<'a> {
             out.extend_from_slice(&(t.value.len() as u16).to_le_bytes());
             out.extend_from_slice(t.value);
         }
+        out.resize(out.len() + self.padding, 0);
     }
 }
 
-/// Decodes a TLV list. Strict: a TLV that overruns the buffer is an error.
-pub fn parse_tlvs(mut buf: &[u8]) -> Result<Vec<Tlv<'_>>, Error> {
+/// Decodes a TLV list. Strict: a TLV that overruns the buffer is an error,
+/// and so is any trailing data (see [`parse_tlvs_padded`] for action frames).
+pub fn parse_tlvs(buf: &[u8]) -> Result<Vec<Tlv<'_>>, Error> {
+    parse_tlvs_inner(buf, false).map(|(t, _)| t)
+}
+
+/// Like [`parse_tlvs`], but a tail made only of zero bytes is padding, not
+/// TLVs; returns its length. A real all-zero TLV (type 0, length 0) at the
+/// very end would be read as padding. Type 0 is SSTH request, which never
+/// has an empty value in practice.
+pub fn parse_tlvs_padded(buf: &[u8]) -> Result<(Vec<Tlv<'_>>, usize), Error> {
+    parse_tlvs_inner(buf, true)
+}
+
+fn parse_tlvs_inner(mut buf: &[u8], allow_padding: bool) -> Result<(Vec<Tlv<'_>>, usize), Error> {
     let mut out = Vec::new();
     while !buf.is_empty() {
+        if allow_padding && buf.iter().all(|&b| b == 0) {
+            return Ok((out, buf.len()));
+        }
         need(buf, 3)?;
         let ty = buf[0];
         let len = u16::from_le_bytes([buf[1], buf[2]]) as usize;
@@ -202,7 +224,7 @@ pub fn parse_tlvs(mut buf: &[u8]) -> Result<Vec<Tlv<'_>>, Error> {
         });
         buf = &rest[len..];
     }
-    Ok(out)
+    Ok((out, 0))
 }
 
 /// Version TLV (21): protocol version and device class.
@@ -327,6 +349,7 @@ mod tests {
                     value: &ARPA,
                 },
             ],
+            padding: 0,
         };
         let mut out = Vec::new();
         f.encode(&mut out);
@@ -353,6 +376,27 @@ mod tests {
         let a = Arpa::parse(f.tlv(tlv::ARPA).unwrap()).unwrap();
         assert_eq!(a.labels, vec!["ali-x"]);
         assert_eq!(a.suffix_pointer, Some(0x0c));
+    }
+
+    #[test]
+    fn trailing_zero_padding_is_accepted_and_kept() {
+        // Recent iOS ends action frames with 8 zero bytes (E0, 2026-12-14).
+        let mut b = sample_action();
+        let tlvs_before = ActionFrame::parse(&b).unwrap().tlvs.len();
+        b.extend_from_slice(&[0; 8]);
+        let f = ActionFrame::parse(&b).unwrap();
+        assert_eq!(f.padding, 8);
+        assert_eq!(f.tlvs.len(), tlvs_before);
+        let mut again = Vec::new();
+        f.encode(&mut again);
+        assert_eq!(again, b);
+    }
+
+    #[test]
+    fn nonzero_trailing_garbage_is_still_an_error() {
+        let mut b = sample_action();
+        b.extend_from_slice(&[0, 0, 0, 0, 0, 0, 0, 1]);
+        assert!(ActionFrame::parse(&b).is_err());
     }
 
     #[test]

@@ -2,7 +2,7 @@
 
 | Document ID | Revision | Status | Owner | Last updated |
 |---|---|---|---|---|
-| TN-RES-002 | 0.1 | Draft | @Blipblopblopblop | 2026-12-13 |
+| TN-RES-002 | 0.2 | Draft | @Blipblopblopblop | 2026-12-13 |
 
 Every fact about Apple protocols used in Tern must trace to a source listed
 here or to our own captures. Code may be *informed by* these sources. It may
@@ -19,3 +19,4 @@ not be *copied* from incompatibly licensed code.
 | S7 | Google Security Blog, "Android Quick Share Support for AirDrop" (Nov 2025) | Evidence that Everyone-mode interop is achievable | n/a |
 | S8 | European Commission DMA interoperability specification decisions for Apple (Mar 2025); Heise reporting on Wi-Fi Aware in iOS 26 | H4 and Q1 | n/a |
 | S9 | LWN, "Add NAN Data Path support" (Jan 2026); FreeBSD LinuxKPI notes on iwlwifi NAN in Linux 7.0 | H4 hardware outlook | n/a |
+| S10 | G. Celosia, M. Cunche. "Discontinued Privacy: Personal Data Leaks in Apple Bluetooth-Low-Energy Continuity Protocols." PoPETs 2020(1). | BLE Continuity message types (0x05 AirDrop, 0x10 Nearby Info, 0x12 Find My, …) | n/a (paper) |
