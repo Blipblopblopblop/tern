@@ -50,3 +50,4 @@ SEC = security, HW = hardware, ADR = decision record, REF = reference.
 | TN-ADR-0001 | [Rust, GPL-3.0-only](adr/0001-rust-and-gpl.md) | Accepted |
 | TN-ADR-0002 | [Pluggable link strategies; no non-AirDrop fallback](adr/0002-pluggable-link-strategies.md) | Accepted |
 | TN-ADR-0003 | [Clean-room reverse engineering for interoperability only](adr/0003-clean-room-interoperability.md) | Accepted |
+| TN-ADR-0004 | [Receive first](adr/0004-receive-first.md) | Accepted |

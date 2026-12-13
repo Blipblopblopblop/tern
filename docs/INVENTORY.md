@@ -9,7 +9,8 @@
 | Component | Path | Type | Version | Status |
 |---|---|---|---|---|
 | tern-nl80211 | crates/tern-nl80211 | library | 0.1.0 | capabilities dump working |
-| tern-awdl | crates/tern-awdl | library | 0.1.0 | codec; fields unverified against captures |
+| tern-awdl | crates/tern-awdl | library | 0.1.0 | codec; frame/TLV framing verified on 5,501 iOS frames (E0, E0b) |
+| decode_pcap | crates/tern-awdl/examples/decode_pcap.rs | dev tool | n/a | working |
 | tern-probe | crates/tern-probe | binary | 0.1.0 | working |
 | E0 capture | experiments/h0-capture.sh | lab script (root) | n/a | ready |
 | E2a IBSS join | experiments/h2-ibss-join.sh | lab script (root) | n/a | ready; run |
@@ -36,4 +37,4 @@
 | Item | Owner | Use |
 |---|---|---|
 | Dell Latitude, Intel AX211, kernel 7.3 | @Blipblopblopblop | primary Intel target (H2, H3) |
-| iPhone (iOS version to record) | @Blipblopblopblop | peer for every experiment |
+| iPhone, iOS 27.2.1 | @Blipblopblopblop | peer for every experiment (test iPhone in E0b) |

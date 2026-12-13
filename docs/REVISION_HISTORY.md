@@ -9,3 +9,10 @@
 | 2026-12-13 | All | 0.1 / 1.0 | Initial issue of the document set | @Blipblopblopblop |
 | 2026-12-13 | TN-RES-001, TN-HW-001 | 0.2 | E2a result on Intel AX211; added Q8 | @Blipblopblopblop |
 | 2026-12-13 | TN-RES-001 | 0.3 | Q8 answered (LAR); §3.1 stay-connected design; Q9, Q10, E2c | @Blipblopblopblop |
+| 2026-12-13 | TN-RES-001 | 0.4 | E0 results; Q1 partly answered; Q11; §5.1 | @Blipblopblopblop |
+| 2026-12-13 | TN-RES-001 | 0.5 | E0 downgraded to PARTIAL: test iPhone not identified; BLE results | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-001 | 0.6 | E0b differential capture: iPhone identified; L1/L3 observed; padding; Q7, Q11 | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-002 | 0.2 | Added S10 (Celosia & Cunche 2020) | @Blipblopblopblop |
+| 2026-12-14 | TN-PLN-001 | 0.2 | Receive-first milestones; owner resources updated | @Blipblopblopblop |
+| 2026-12-14 | TN-ADR-0004 | 1.0 | Receive first | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-001 | 0.7 | Test iPhone iOS 27.2.1; iOS version wording | @Blipblopblopblop |
