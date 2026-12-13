@@ -17,3 +17,4 @@
 | 2026-12-14 | TN-ADR-0004 | 1.0 | Receive first | @Blipblopblopblop |
 | 2026-12-14 | TN-RES-001 | 0.7 | Test iPhone iOS 27.2.1; iOS version wording | @Blipblopblopblop |
 | 2026-12-14 | TN-ARC-001, TN-SEC-001 | 0.2 | tern-airdrop added; CPIO mitigations implemented | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-001 | 0.8 | §5.1 receiver mDNS ground truth from E0b | @Blipblopblopblop |

@@ -2,7 +2,7 @@
 
 | Document ID | Revision | Status | Owner | Last updated |
 |---|---|---|---|---|
-| TN-RES-001 | 0.7 | Draft | @Blipblopblopblop | 2026-12-13 |
+| TN-RES-001 | 0.8 | Draft | @Blipblopblopblop | 2026-12-13 |
 
 ## 1. Goal
 
@@ -108,7 +108,28 @@ addresses and device names. Never commit them (`captures/` is git-ignored).
 | E4 | IPv6 ping over `tern0` to the iPhone's link-local address. | planned | ping replies | planned |
 | E5 | Full AirDrop send and receive. | `tern` (planned) | File arrives on each side | planned |
 
-## 5.1 E0 observations worth acting on
+## 5.1 What an iOS AirDrop receiver announces (E0b, ground truth for Tern)
+
+Three nearby receivers answered the test iPhone's browse. Their records
+were identical in structure:
+
+| Record | Value |
+|---|---|
+| PTR `_services._dns-sd._udp.local` | `_airdrop._tcp.local` |
+| PTR `_airdrop._tcp.local` | `<id>._airdrop._tcp.local`, where `<id>` is 12 lowercase hex digits, random per device |
+| SRV `<id>._airdrop._tcp.local` | priority 0, weight 0, **port 8770**, target `<uuid>.local` |
+| TXT `<id>._airdrop._tcp.local` | **empty** (one zero-length string). OpenDrop's `flags=` key is no longer sent |
+| AAAA `<uuid>.local` | link-local `fe80::` address, EUI-64 from the AWDL MAC |
+| NSEC | for the instance and the host |
+
+- The SRV target `<uuid>` is **the same UUID the device sends in the AWDL
+  Arpa TLV (16)**, so Tern must use one random UUID for both.
+- All records have TTL 4500 s. Unique records (SRV, TXT, AAAA, NSEC) carry the
+  cache-flush bit; shared PTRs do not.
+- The same hosts also announce `_companion-link._tcp` with `rp*` TXT keys
+  (Apple Continuity). AirDrop does not need it, so Tern does not announce it.
+
+## 5.2 E0 observations worth acting on
 
 - **iOS hides identities.** AWDL host names are random UUIDs and MACs are
   random, so Tern must do the same (TN-SEC-001).

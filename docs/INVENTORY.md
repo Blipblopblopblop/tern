@@ -12,7 +12,7 @@
 | tern-awdl | crates/tern-awdl | library | 0.1.0 | codec; frame/TLV framing verified on 5,501 iOS frames (E0, E0b) |
 | decode_pcap | crates/tern-awdl/examples/decode_pcap.rs | dev tool | n/a | working |
 | tern-probe | crates/tern-probe | binary | 0.1.0 | working |
-| tern-airdrop | crates/tern-airdrop | library | 0.1.0 | receive core: plist messages, safe gzip+CPIO extraction (M2, in progress) |
+| tern-airdrop | crates/tern-airdrop | library | 0.1.0 | receive core: plist messages, safe gzip+CPIO extraction, mDNS responder (M2, in progress) |
 | E0 capture | experiments/h0-capture.sh | lab script (root) | n/a | ready |
 | E2a IBSS join | experiments/h2-ibss-join.sh | lab script (root) | n/a | ready; run |
 | Q8 regdomain | experiments/q8-regdomain.sh | lab script (root) | n/a | ready; run |
@@ -28,6 +28,8 @@
 | serde_bytes | tern-airdrop | MIT/Apache-2.0 |
 | flate2 | tern-airdrop | MIT/Apache-2.0 |
 | tempfile (dev) | tern-airdrop tests | MIT/Apache-2.0 |
+| getrandom | tern-airdrop | MIT/Apache-2.0 |
+| socket2 | tern-airdrop | MIT/Apache-2.0 |
 
 ## System tools (experiments only)
 

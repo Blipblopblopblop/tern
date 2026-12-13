@@ -9,6 +9,7 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- `tern-airdrop::mdns`: `_airdrop._tcp` responder reproducing iOS receivers record for record (port 8770, empty TXT, NSEC, TTL 4500, random 12-hex instance and UUID host); checked with Wireshark. Example `mdns_packet` for that check.
 - `tern-airdrop` (receive core, M2): `/Discover` and `/Ask` plist messages that tolerate unknown keys; streaming gzip+CPIO (odc and newc) extraction hardened against traversal, symlinks, devices, hard links, overwrites and size bombs.
 ### Changed
 - Experiments now restore Wi-Fi on SIGTERM/SIGHUP too, and wait for the network to come back.
@@ -22,6 +23,7 @@ versioning: [SemVer](https://semver.org/).
 ### Changed
 - Plan reordered to receive first (TN-ADR-0004).
 ### Research
+- Recorded the exact mDNS records current iOS AirDrop receivers announce (TN-RES-001 §5.1): port 8770, empty TXT, SRV target equal to the AWDL Arpa UUID.
 - E0b PASS: differential capture identified the test iPhone on AWDL (-32 dBm) and BLE (AirDrop advert type 0x05, version 3). `_airdrop._tcp` discovery seen over AWDL. All 5,501 captured frames decode.
 - E0 PARTIAL: nearby iOS devices use AWDL (4,000+ frames), with no Wi-Fi Aware (0). The codec decodes every captured frame. The test iPhone is not yet identified among the senders, and no AirDrop BLE advert was seen. New unknown TLV 33 (Q11).
 - Q8 answered: Intel LAR makes 5 GHz No-IR once unassociated (`experiments/q8-regdomain.sh`). The preferred Intel design is now AWDL next to the normal Wi-Fi connection (TN-RES-001 §3.1).
