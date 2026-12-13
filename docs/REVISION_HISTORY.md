@@ -16,3 +16,8 @@
 | 2026-12-14 | TN-PLN-001 | 0.2 | Receive-first milestones; owner resources updated | @Blipblopblopblop |
 | 2026-12-14 | TN-ADR-0004 | 1.0 | Receive first | @Blipblopblopblop |
 | 2026-12-14 | TN-RES-001 | 0.7 | Test iPhone iOS 27.2.1; iOS version wording | @Blipblopblopblop |
+| 2026-12-14 | TN-ARC-001, TN-SEC-001 | 0.2 | tern-airdrop added; CPIO mitigations implemented | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-001 | 0.8 | §5.1 receiver mDNS ground truth from E0b | @Blipblopblopblop |
+| 2026-12-14 | TN-PLN-001, TN-ARC-001, TN-SEC-001 | – | M2 complete; PQ key exchange open item | @Blipblopblopblop |
+| 2026-12-14 | TN-RES-001 | 0.9 | E2b partial, E2c fail; §3.2 kernel policy; ibss+inject design; Q9 answered | @Blipblopblopblop |
+| 2026-12-14 | TN-HW-001 | 0.3 | AX211 E2b/E2c results | @Blipblopblopblop |

@@ -2,7 +2,7 @@
 
 | Document ID | Revision | Status | Owner | Last updated |
 |---|---|---|---|---|
-| TN-ARC-001 | 0.1 | Draft | @Blipblopblopblop | 2026-12-13 |
+| TN-ARC-001 | 0.2 | Draft | @Blipblopblopblop | 2026-12-13 |
 
 ```
             ┌───────────── tern (KDE app, Share menu, tray) ─────────────┐
@@ -40,3 +40,4 @@
 | `tern-nl80211` | Netlink client: capabilities now; frame TX/RX, interface and channel control next | none for queries |
 | `tern-awdl` | AWDL action/data frame codec | none (pure) |
 | `tern-probe` | Capability report | none |
+| `tern-airdrop` | Receive core: `/Discover`, `/Ask`, `/Upload` HTTPS receiver; safe extraction; `_airdrop._tcp` mDNS responder | binds port 8770 on `tern0`; no other privilege |
