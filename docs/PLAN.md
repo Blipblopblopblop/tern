@@ -14,7 +14,7 @@ user-visible goal. Sending (Linux → iPhone) follows.
 |---|---|---|
 | M0 Foundations | Repo, docs, CI, `tern-probe`, AWDL codec, E0/E2a scripts | **Done (v0.1.0)** |
 | M1 Observe | E0/E0b against the test iPhone (iOS 27.2.1); decode captures; answer Q1 and Q7 | **Mostly done**: iPhone identified, codec verified on 5,501 frames. AWDL data frames (18/18) and mDNS verified |
-| M2 Receive core (no radio) | `tern-airdrop`: HTTPS receiver (`/Discover`, `/Ask`, `/Upload`), binary plists, safe gzip+CPIO extraction, mDNS `_airdrop._tcp` responder. Tested against a simulated sender on loopback | Simulated sender transfers a file end to end in CI |
+| M2 Receive core (no radio) | `tern-airdrop`: HTTPS receiver (`/Discover`, `/Ask`, `/Upload`), binary plists, safe gzip+CPIO extraction, mDNS `_airdrop._tcp` responder. Tested against a simulated sender on loopback | Simulated sender transfers a file end to end in CI. *Progress: messages and extraction done* |
 | M3 Link lab | `tern-lab`: AWDL action TX/RX over a concurrent P2P-device interface (H3) and IBSS (H2); E2b, E2c | The test iPhone lists us as an AWDL peer (E3) |
 | M4 Join | AWDL sync to the sender's schedule, `tern0` TUN carrying IPv6; E4 | IPv6 ping to the iPhone |
 | **M5 First receive** | M2 on top of M4 | **A photo sent from the test iPhone arrives on Linux (E5-receive)** |

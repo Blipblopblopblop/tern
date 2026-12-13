@@ -8,6 +8,8 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- `tern-airdrop` (receive core, M2): `/Discover` and `/Ask` plist messages that tolerate unknown keys; streaming gzip+CPIO (odc and newc) extraction hardened against traversal, symlinks, devices, hard links, overwrites and size bombs.
 ### Changed
 - Experiments now restore Wi-Fi on SIGTERM/SIGHUP too, and wait for the network to come back.
 - `h2-ibss-join.sh` checks that the firmware actually joined the IBSS, not only that it accepted the request, and also tries NOHT.
