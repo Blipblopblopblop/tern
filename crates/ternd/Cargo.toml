@@ -1,0 +1,17 @@
+[package]
+name = "ternd"
+description = "Tern receiver service: AirDrop receive core on one network interface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+tern-airdrop = { path = "../tern-airdrop" }
+clap.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "sync", "signal", "time"] }
+
+[lints]
+workspace = true

@@ -9,6 +9,7 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- `ternd`: runs the receiver and `_airdrop._tcp` responder on one network interface and asks on the terminal before accepting files. Sender-supplied text is cleaned before display. Smoke-tested on a dummy interface. It has no AWDL link, so Apple devices cannot reach it yet.
 - `tern-nl80211::frames`: interface listing, frame registration, remain-on-channel, management-frame TX and event receive.
 - `tern-lab`: root-only lab tool (`ifaces`, `listen`, `tx-probe`, `inject`) and `experiments/h2-awdl-link.sh` (E2b).
 - `tern-airdrop::server`: HTTPS AirDrop receiver (`/Discover`, `/Ask`, `/Upload`) with a self-signed TLS certificate per run. Uploads are accepted only after a user-approved `/Ask` from the same address, once, within a time window. Streaming extraction goes into private staging, then files move to the download directory without overwriting. Bounded bodies, connections and handshakes. End-to-end tests with a simulated sender over TLS on loopback.
